@@ -55,10 +55,21 @@ Das sind einzelne Läufe. Andere Zufallsreihen liefern andere Werte.
 
 Das Modell ist ein Gedankenexperiment, keine Prognose. Löhne, Konsum, Steuern, Schulden, Wirtschaftswachstum und die Rückzahlung von Krediten fehlen. Inflation ist hier gleich dem Wachstum der Geldmenge. Wie groß der Vorsprung beim Cantillon-Effekt wirklich ist, ist umstritten, deshalb ist er einstellbar.
 
+## Vorbild
+
+Jean-Philippe Bouchaud und Marc Mézard: [Wealth condensation in a simple model of economy](https://arxiv.org/abs/cond-mat/0002374) (2000). Ihr Modell verbindet Handel zwischen allen mit zufälligen Gewinnen und Verlusten aus Geldanlagen.
+
+Diese Simulation ist davon angeregt, aber kein genauer Nachbau:
+
+| | Bouchaud und Mézard | Diese Simulation |
+|---|---|---|
+| Handel | Jeder gibt laufend einen Teil seines Vermögens bei anderen aus. Das gleicht die Vermögen an. | Zwei Personen handeln, der Zufall bestimmt Gewinner und Verlierer. Das treibt die Vermögen auseinander. |
+| Geldanlage | Das Vermögen jedes Einzelnen wächst oder schrumpft zufällig. | Zehn Aktien, Gewinne werden aus Verlusten bezahlt. |
+| Geldschöpfung | kommt nicht vor | fünf Welten im Vergleich, Inflation 2 bis 6 % |
+
 ## Verwandte Modelle
 
 - John Angle: „Inequality Process“ (1986), eingeordnet in [dieser Übersicht](https://arxiv.org/abs/cs/0506092)
-- Bouchaud und Mézard: [Wealth condensation in a simple model of economy](https://arxiv.org/abs/cond-mat/0002374) (2000)
 - Scafetta, Picozzi und West: [Handels- und Investitionsmodell](https://arxiv.org/abs/cond-mat/0306579) (2003)
 - The Pudding: [Yard-Sale-Modell](https://pudding.cool/2022/12/yard-sale/) (2022)
 
