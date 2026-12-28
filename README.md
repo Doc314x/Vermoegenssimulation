@@ -6,9 +6,11 @@ Die Simulation zeigt beide Welten nebeneinander, mit denselben Geschäften und d
 
 ## Starten
 
-`index.html` herunterladen und doppelklicken. Sie läuft in jedem aktuellen Browser, ohne Installation und ohne Internet. Fertige Fassungen liegen unter **Releases** als `Vermoegenssimulation.html`.
+**Direkt im Browser: https://doc314x.github.io/Vermoegenssimulation/**
 
-Mit Internetverbindung lädt die Seite ihre Schrift von Google Fonts, sonst nimmt sie eine Schrift des Systems.
+Oder `index.html` herunterladen und doppelklicken. Sie läuft in jedem aktuellen Browser, ohne Installation und ohne Internet. Fertige Fassungen liegen unter **Releases** als `Vermoegenssimulation.html`.
+
+Die Seite lädt nichts von fremden Servern nach.
 
 ## Was sich einstellen lässt
 
@@ -20,6 +22,7 @@ Mit Internetverbindung lädt die Seite ihre Schrift von Google Fonts, sonst nimm
 | In Aktien angelegt | 0 bis 100 % | 30 % |
 | Gewinn oder Verlust der Aktien (Chance 50 zu 50) | 0 bis 80 % | 25 % |
 | Stärke des Cantillon-Effekts | 1- bis 50-fach | 10-fach |
+| Größennachteil | 0 bis 5 % pro Runde je Verdopplung über dem Durchschnitt | 0 % (aus) |
 | Teilnehmer | 50, 100, 200 oder 500 | 500 |
 | Zufallsreihe | gleiche Nummer und gleiche Regeln ergeben denselben Verlauf | 1 |
 
@@ -28,7 +31,8 @@ Mit Internetverbindung lädt die Seite ihre Schrift von Google Fonts, sonst nimm
 1. Alle beginnen mit genau 1.000 Coins. Eine Runde entspricht einem Jahr.
 2. Pro Runde gibt es so viele Geschäfte wie Teilnehmer. Zwei zufällige Personen handeln, der Zufall entscheidet, wer gewinnt. Was der eine gewinnt, verliert der andere.
 3. Danach legt jeder einen Teil in Aktien an. Jede Anlage gewinnt oder verliert mit 50 % Wahrscheinlichkeit. Danach werden alle Vermögen im gleichen Verhältnis auf die alte Geldmenge umgerechnet, damit durch Aktien kein Geld entsteht.
-4. In den Welten mit Geldschöpfung kommt zuletzt das neue Geld dazu.
+4. Ist der Größennachteil eingeschaltet, verlieren alle über dem Durchschnitt einen Teil ihres Vermögens, Größere anteilig mehr. Der Betrag verteilt sich auf alle im Verhältnis zu ihrem Vermögen.
+5. In den Welten mit Geldschöpfung kommt zuletzt das neue Geld dazu.
 
 Für das neue Geld gibt es vier Wege:
 
@@ -51,9 +55,21 @@ Mittelwerte aus 20 Läufen nach 100 Runden, mit 500 Personen, Cantillon-Effekt u
 
 **Gini-Wert:** 0 heißt, alle besitzen gleich viel. Fast 1 heißt, einer besitzt alles. Besitzen 10 % der Personen alles zu gleichen Teilen, ergibt das 0,90. Für Deutschland nennt die [Bundesbank](https://www.bundesbank.de/de/aufgaben/themen/bundesbank-studie-vermoegen-in-deutschland-nominal-gehen-aber-real-zurueck-ungleichheit-bleibt-unveraendert-954622) beim Nettovermögen der Haushalte 0,724 (2023).
 
+### Was der Größennachteil bewirkt
+
+Gini-Werte bei 3 % Inflation und Cantillon-Effekt, Mittel aus 6 Läufen:
+
+| Größennachteil | fest, Runde 100 | fest, Runde 600 | Geldschöpfung, Runde 100 | Geldschöpfung, Runde 600 |
+|---|---|---|---|---|
+| 0 % | 0,63 | 0,93 | 0,82 | 0,97 |
+| 0,5 % | 0,56 | 0,72 | 0,75 | 0,88 |
+| 1 % | 0,50 | 0,61 | 0,69 | 0,80 |
+| 1,5 % | 0,46 | 0,54 | 0,64 | 0,73 |
+| 3 % | 0,38 | 0,41 | 0,52 | 0,59 |
+
 ## Grenzen
 
-Das Modell ist ein Gedankenexperiment, keine Prognose. Löhne, Konsum, Steuern, Schulden, Wirtschaftswachstum und die Rückzahlung von Krediten fehlen. Inflation ist hier gleich dem Wachstum der Geldmenge. Wie stark der Cantillon-Effekt wirklich ist, ist umstritten, deshalb ist er einstellbar.
+Das Modell ist ein Gedankenexperiment, keine Prognose. Löhne, Konsum, Steuern, Schulden, Wirtschaftswachstum und die Rückzahlung von Krediten fehlen. Inflation ist hier gleich dem Wachstum der Geldmenge. Wie stark der Cantillon-Effekt wirklich ist, ist umstritten, deshalb ist er einstellbar. Größe kann auch Vorteile haben, das Modell kennt nur den Nachteil.
 
 ## Vorbild
 

@@ -3,15 +3,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vermögenssimulation</title>
 <meta name="claude:search" content="Interaktive Simulation zur Vermögensverteilung. Alle Teilnehmer starten mit gleich viel Geld, handeln miteinander und investieren in Zufallsaktien. Zwei Welten laufen nebeneinander, eine mit fester Geldmenge und eine mit zentraler Geldschöpfung, wahlweise mit Cantillon-Effekt, dargestellt als wachsende und schrumpfende Kreise mit Gini-Kurve. Tempo und Regeln per Schieber. Verwandt mit dem Yard-Sale-Modell.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#eaf2f9);--mute:light-dark(#53647a,#a3b5c8);--line:light-dark(#dbe3ea,#26384d);--sky:light-dark(#4fb3e8,#12486b);--on:light-dark(#10223a,#fff);--field:light-dark(#eef6fb,#122236);--a:light-dark(#257de0,#338ced);--b:light-dark(#f47230,#e76624);--btn:light-dark(#10223a,#fff);--btnt:light-dark(#fff,#10223a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
 .in{max-width:1240px;margin:auto}
-h1,h2,h3{font-family:Outfit,Inter,"Segoe UI",sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1,h2,h3{font-family:"Segoe UI",sans-serif;font-weight:600;line-height:1.1;margin:0}
 h1{font-size:clamp(32px,4.4vw,46px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:20px}
 p{margin:10px 0 0;max-width:68ch}
 .top{background:var(--sky);color:var(--on)}
@@ -30,10 +29,10 @@ button{cursor:pointer;font-weight:600}
 .world canvas{display:block;width:100%;aspect-ratio:1.45;background:var(--field);border-radius:10px;margin:12px 0}
 .sub{color:var(--mute);margin:4px 0 0;font-size:15px}
 dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0}
-dt{font-size:14px;color:var(--mute);line-height:1.3}dd{margin:0;font:600 clamp(19px,2.3vw,28px)/1.2 Outfit,Inter,sans-serif}
+dt{font-size:14px;color:var(--mute);line-height:1.3}dd{margin:0;font:600 clamp(19px,2.3vw,28px)/1.2 "Segoe UI",sans-serif}
 dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
 svg{display:block;width:100%;height:270px;margin-top:10px;touch-action:pan-y}
-svg text{fill:var(--mute);font:13px Inter,system-ui,sans-serif}svg .n{fill:var(--ink);font-weight:600}
+svg text{fill:var(--mute);font:13px "Segoe UI",system-ui,sans-serif}svg .n{fill:var(--ink);font-weight:600}
 #st{height:230px}
 .tip{min-height:1.6em;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
 .tint{background:var(--field)}
@@ -106,6 +105,7 @@ ol,ul{padding-left:1.2em;margin:10px 0 0;max-width:68ch}li{margin-top:8px}a{colo
 <div><label for="q">In Aktien angelegt <output id="qO"></output></label><input id="q" type="range" min="0" max="100" value="30"><small>Anteil des Vermögens, den jeder pro Runde investiert.</small></div>
 <div><label for="vol">Gewinn oder Verlust der Aktien <output id="volO"></output></label><input id="vol" type="range" min="0" max="80" value="25"><small>So viel vom angelegten Betrag gewinnt oder verliert man pro Runde. Die Chance ist 50 zu 50.</small></div>
 <div><label for="v">Stärke des Cantillon-Effekts <output id="vO"></output></label><input id="v" type="range" min="1" max="50" value="10"><small>10-fach heißt: Bekommt das ärmste Zehntel 1 neuen Coin je 1.000 Coins Besitz, bekommt das reichste 10. Bei 1-fach gibt es keinen Effekt.</small></div>
+<div><label for="d">Größennachteil <output id="dO"></output></label><input id="d" type="range" min="0" max="5" step="0.1" value="0"><small>So viel verliert, wer doppelt so viel besitzt wie der Durchschnitt, pro Runde. Beim Vierfachen ist es zweimal so viel, beim Achtfachen dreimal. 0 schaltet ihn aus.</small></div>
 <div><label for="n">Teilnehmer</label><select id="n"><option>50</option><option>100</option><option>200</option><option selected>500</option></select><small>Eine Änderung startet von vorn.</small></div>
 <div><label for="seed">Zufallsreihe Nr.</label><input id="seed" type="number" min="1" max="999999" value="1"><small>Gleiche Nummer und gleiche Regeln ergeben denselben Verlauf.</small></div>
 </div></div></section>
@@ -115,12 +115,14 @@ ol,ul{padding-left:1.2em;margin:10px 0 0;max-width:68ch}li{margin-top:8px}a{colo
 <li>Alle beginnen mit genau 1.000 Coins.</li>
 <li>In jeder Runde gibt es so viele Geschäfte wie Teilnehmer. Zwei zufällige Personen handeln, der Zufall entscheidet, wer gewinnt. Was der eine gewinnt, verliert der andere.</li>
 <li>Danach legt jeder einen Teil in Aktien an. Jede Anlage gewinnt oder verliert mit 50 % Wahrscheinlichkeit, unabhängig von den anderen. Damit durch Aktien kein Geld entsteht, werden danach alle Vermögen im gleichen Verhältnis auf die alte Geldmenge umgerechnet. Gewinne und Verluste weichen dadurch etwas vom eingestellten Wert ab.</li>
+<li>Ist der Größennachteil eingeschaltet, verlieren alle, die mehr als der Durchschnitt besitzen, einen Teil ihres Vermögens, Größere anteilig mehr. Das steht für Trägheit und schlechtere Anlagechancen. Der Betrag verteilt sich auf alle im Verhältnis zu ihrem Vermögen.</li>
 <li>In den Welten mit Geldschöpfung kommt zuletzt das neue Geld dazu.</li>
 <li>Beim Cantillon-Effekt durchläuft es zehn Stationen, von den Vermögendsten zu den Ärmsten. Die Reihenfolge wird jede Runde neu bestimmt, niemand ist von Anfang an bevorzugt. Wer gleich viel besitzt, bekommt gleich viel.</li>
 </ol><p>Ein Geschäft oder ein Aktienkauf zählt als eine Aktion.</p></div>
 <div><h2>Was man beachten sollte</h2><ul>
 <li>Niemand ist klüger oder fleißiger. Die Ungleichheit entsteht allein durch Zufall und die gewählten Regeln.</li>
 <li>Es fehlen Löhne, Konsum, Steuern, Schulden, Wirtschaftswachstum und Rückzahlung von Krediten. Das Ergebnis ist ein Gedankenexperiment, keine Prognose.</li>
+<li>Größe kann auch Vorteile haben, zum Beispiel niedrigere Kosten oder billigere Kredite. Das Modell kennt nur den Nachteil. Wie groß er wirklich ist, ist offen, deshalb steht er am Anfang auf 0.</li>
 <li>Der Weg des Geldes ist vereinfacht: Alle zehn Stationen werden innerhalb einer Runde abgerechnet. Wie stark der Cantillon-Effekt wirklich ist, ist umstritten, deshalb ist er einstellbar.</li>
 <li>Eine Runde entspricht einem Jahr. Die Inflation gilt nur in den Welten mit Geldschöpfung. Weil die Wirtschaft hier nicht wächst, steigen Preise und Geldmenge gleich stark: 3 % Inflation heißt 3 % neues Geld. Deshalb zeigen die Kreise die Kaufkraft.</li>
 <li>Dies ist kein genauer Nachbau der Arbeit von Bouchaud und Mézard. Dort gibt jeder laufend einen Teil seines Vermögens bei anderen aus, das gleicht die Vermögen an. Hier hat jeder Handel einen Gewinner und einen Verlierer, das treibt sie auseinander. Die Geldschöpfung ist ergänzt.</li>
@@ -136,7 +138,7 @@ ol,ul{padding-left:1.2em;margin:10px 0 0;max-width:68ch}li{margin-top:8px}a{colo
 <li><b>Gini-Wert für Deutschland:</b> <a href="https://www.bundesbank.de/de/aufgaben/themen/bundesbank-studie-vermoegen-in-deutschland-nominal-gehen-aber-real-zurueck-ungleichheit-bleibt-unveraendert-954622">Deutsche Bundesbank zur Vermögensbefragung 2023</a>.</li>
 <li><b>Verwandte Modelle:</b> John Angles „Inequality Process“ von 1986 (eingeordnet in <a href="https://arxiv.org/abs/cs/0506092">dieser Übersicht</a>) und das <a href="https://arxiv.org/abs/cond-mat/0306579">Handels- und Investitionsmodell von Scafetta, Picozzi und West</a>.</li>
 </ul></div></section>
-</main><footer class="band" style="padding-top:0;padding-bottom:28px"><div class="in"><p class="sub">Vermögenssimulation, Version 0.2.1</p></div></footer><div id="hov"></div>
+</main><footer class="band" style="padding-top:0;padding-bottom:28px"><div class="in"><p class="sub">Vermögenssimulation, Version 0.3.0</p></div></footer><div id="hov"></div>
 <script>
 {
 const $=i=>document.getElementById(i),START=1000;
@@ -165,6 +167,7 @@ function settle(){const T=N*START,e=P.q*P.vol;
  W.forEach((w,k)=>{
   if(e>0){let b=0;for(let i=0;i<N;i++)b+=w[i]*=pick[i]?1+e:1-e;for(let i=0;i<N;i++)w[i]*=T/b} /* Summe danach wieder auf die alte Geldmenge */
   const neu=T*P.g;
+  if(P.d>0){let b=0;for(let i=0;i<N;i++){if(w[i]>START)w[i]*=Math.max(0,1-P.d*Math.log2(w[i]/START));b+=w[i]}for(let i=0;i<N;i++)w[i]*=T/b} /* Größennachteil: je Verdopplung über dem Durchschnitt P.d Verlust, danach zurück auf die alte Summe */
   if(k==1)for(let i=0;i<N;i++)w[i]+=neu/N;
   if(k==2)for(let i=0;i<N;i++)w[i]*=1+P.g;
   if(k==3){const c=chain(w);for(let i=0;i<N;i++)w[i]*=1+P.g*c.up[i]}
@@ -197,7 +200,7 @@ class View{
   const o=order(w),t=topN();
   o.forEach((i,n)=>{const q=p[i];q.x=Math.max(q.r+2,Math.min(this.w-q.r-2,q.x));q.y=Math.max(q.r+2,Math.min(this.h-q.r-2,q.y));
    g.globalAlpha=n<t&&round>0?1:.42;g.fillStyle=col[this.c];g.beginPath();g.arc(q.x,q.y,q.r,0,7);g.fill()});
-  g.font='600 13px Inter,system-ui,sans-serif';
+  g.font='600 13px "Segoe UI",system-ui,sans-serif';
   for(const e of ev){const al=1-(now-e.t)/900;if(al<=0||e.i>=N)continue;const a=p[e.i];g.globalAlpha=al;g.strokeStyle=g.fillStyle=col.ink;g.lineWidth=2;
    if(e.j>=0){const b=p[e.j];g.beginPath();g.moveTo(b.x,b.y);g.lineTo(a.x,a.y);g.stroke();g.beginPath();g.arc(a.x,a.y,5,0,7);g.fill()}
    else{g.beginPath();g.arc(a.x,a.y,a.r+4,0,7);g.stroke();const s=P.q*P.vol==0?'keine Anlage':e.k?'Aktie gewinnt':'Aktie verliert';g.fillText(s,Math.min(this.w-96,a.x+a.r+7),Math.max(14,a.y+4))}}
@@ -235,7 +238,7 @@ function ui(){colours();const S=W.map(stats),a=S[0],b=S[sel];
  $('say').textContent=round==0?'Alle starten mit 1.000 Coins. Die erste Runde läuft.':`Runde ${nf(round)}, ${nf(act)} Aktionen: Die reichsten 10 % besitzen ${pc(a.top)} bei fester Geldmenge und ${pc(b.top)} mit Geldschöpfung. ${Math.abs(d)<.02?'Beide Welten sind praktisch gleich ungleich.':d>0?'Die Geldschöpfung verstärkt hier die Ungleichheit.':'Die Geldschöpfung mildert hier die Ungleichheit.'}`;
  chart(0);chart(1);stations();lorenz();$('giniSay').textContent=`Gerade jetzt steht er bei ${nf(a.gini,2)} mit fester Geldmenge und bei ${nf(b.gini,2)} mit Geldschöpfung. Zwei zufällig ausgewählte Personen trennen damit im Schnitt rund ${nf(2*a.gini*START)} und ${nf(2*b.gini*START)} Coins Kaufkraft, bei durchschnittlich 1.000 Coins pro Person.`;$('play').textContent=run?'Pause':'Start'}
 let rate=1000,real=0;
-function read(){for(const i of['f','q','vol','g']){P[i]=+$(i).value/100;$(i+'O').textContent=nf(+$(i).value,$(i).value%1?1:0)+' %'}
+function read(){for(const i of['f','q','vol','g','d']){P[i]=+$(i).value/100;$(i+'O').textContent=nf(+$(i).value,$(i).value%1?1:0)+' %'}
  P.v=+$('v').value;$('vO').textContent=P.v+'-fach';if(W)stations();
  const r=10**($('speed').value/20),m=10**Math.max(0,Math.floor(Math.log10(r))-1);rate=Math.round(r/m)*m;speedText()}
 function speedText(){$('speedO').textContent=nf(rate)+(rate==1?' Aktion':' Aktionen')+' pro Sekunde'+(run&&real&&real<rate*.85?` (dieses Gerät schafft ${nf(real/1000)} Tsd.)`:'')}
@@ -250,9 +253,9 @@ $('one').onclick=()=>{run=false;step(true);ui();speedText()};
 $('again').onclick=()=>{reset();toggle(true)};
 $('fresh').onclick=()=>{$('seed').value=1+Math.random()*999998|0;reset();toggle(true)};
 $('n').onchange=$('seed').onchange=()=>{reset();ui()};
-for(const i of['f','q','vol','g','v','speed'])$(i).oninput=read;
+for(const i of['f','q','vol','g','v','d','speed'])$(i).oninput=read;
 $('presets').onclick=e=>{const p=e.target.dataset.p;if(!p)return;p.split(',').forEach((v,i)=>$(['f','q','vol'][i]).value=v);read();reset();toggle(true)};
-const ids=['f','q','vol','g','speed','n','seed','v'],hot=window.claude?.hot;
+const ids=['f','q','vol','g','speed','n','seed','v','d'],hot=window.claude?.hot;
 hot?.snapshot(()=>({v:ids.map(i=>$(i).value),sel}));
 function boot(d){if(d?.v){ids.forEach((i,k)=>{if(d.v[k]!=null)$(i).value=d.v[k]});sel=d.sel}read();reset();ui();const ro=new ResizeObserver(()=>{chart(0);chart(1);stations();lorenz()});ro.observe($('s0'));toggle(!matchMedia('(prefers-reduced-motion:reduce)').matches);requestAnimationFrame(t=>{last=t;frame(t)})}
 hot?.ready?hot.ready(boot):boot(hot?.data);
