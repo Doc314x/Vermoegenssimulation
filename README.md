@@ -73,7 +73,7 @@ Dass die Ungleichheit auch bei genau gleichem Start entsteht, beschreibt Mark Bu
 
 - John Angle: „Inequality Process“ (1986), eingeordnet in [dieser Übersicht](https://arxiv.org/abs/cs/0506092)
 - Scafetta, Picozzi und West: [Handels- und Investitionsmodell](https://arxiv.org/abs/cond-mat/0306579) (2003)
-- The Pudding: [Yard-Sale-Modell](https://pudding.cool/2022/12/yard-sale/) (2022)
+- The Pudding: [Yard-Sale-Modell](https://pudding.cool/2022/12/yard-sale/) (2023)
 
 ## Neue Version
 
