@@ -14,20 +14,20 @@ Mit Internetverbindung lädt die Seite ihre Schrift von Google Fonts, sonst nimm
 
 | Regler | Bereich | Standard |
 |---|---|---|
-| Tempo | 1 bis 1.000.000 Aktionen pro Sekunde | 1.000 |
+| Tempo | 1 bis 1.000.000 Aktionen pro Sekunde | 5.000 |
 | Inflation pro Jahr | 2 bis 6 % | 3 % |
 | Einsatz pro Handel | 0 bis 50 % vom Vermögen des ärmeren Partners | 10 % |
 | In Aktien angelegt | 0 bis 100 % | 30 % |
-| Schwankung der Aktien | 0 bis 80 % | 25 % |
-| Vorsprung der Ersten (Cantillon-Effekt) | 1- bis 50-fach | 10-fach |
-| Teilnehmer | 50, 100, 200 oder 500 | 100 |
+| Gewinn oder Verlust der Aktien (Chance 50 zu 50) | 0 bis 80 % | 25 % |
+| Stärke des Cantillon-Effekts | 1- bis 50-fach | 10-fach |
+| Teilnehmer | 50, 100, 200 oder 500 | 500 |
 | Zufallsreihe | gleiche Nummer und gleiche Regeln ergeben denselben Verlauf | 1 |
 
 ## So rechnet das Modell
 
-1. Jeder beginnt mit 1.000 Coins. Eine Runde entspricht einem Jahr.
-2. Pro Runde gibt es so viele Geschäfte wie Teilnehmer. Zwei zufällige Personen handeln, eine faire Münze entscheidet, wer den besseren Schnitt macht.
-3. Danach kauft jeder eine von zehn Aktien, die zufällig steigen oder fallen. Gewinne werden aus den Verlusten der anderen bezahlt, dadurch entsteht kein Geld.
+1. Alle beginnen mit genau 1.000 Coins. Eine Runde entspricht einem Jahr.
+2. Pro Runde gibt es so viele Geschäfte wie Teilnehmer. Zwei zufällige Personen handeln, der Zufall entscheidet, wer gewinnt. Was der eine gewinnt, verliert der andere.
+3. Danach legt jeder einen Teil in Aktien an. Jede Anlage gewinnt oder verliert mit 50 % Wahrscheinlichkeit. Danach werden alle Vermögen im gleichen Verhältnis auf die alte Geldmenge umgerechnet, damit durch Aktien kein Geld entsteht.
 4. In den Welten mit Geldschöpfung kommt zuletzt das neue Geld dazu.
 
 Für das neue Geld gibt es vier Wege:
@@ -39,33 +39,35 @@ Für das neue Geld gibt es vier Wege:
 
 ## Beispiel
 
-Nach 102 Runden mit Cantillon-Effekt und den Standardregeln. Gini-Wert: 0 = alle gleich, 1 = einer hat alles.
+Mittelwerte aus 20 Läufen nach 100 Runden, mit 500 Personen, Cantillon-Effekt und den Standardregeln.
 
 | Inflation | Gini-Wert | Reichste 10 % besitzen | Preisniveau |
 |---|---|---|---|
-| feste Geldmenge | 0,61 | 45 % | × 1 |
-| 2 % | 0,76 | 61 % | × 7,5 |
-| 3 % | 0,80 | 66 % | × 20 |
-| 4,5 % | 0,83 | 71 % | × 89 |
-| 6 % | 0,87 | 79 % | × 381 |
+| feste Geldmenge | 0,63 | 45 % | × 1 |
+| 2 % | 0,77 | 63 % | × 7 |
+| 3 % | 0,82 | 70 % | × 19 |
+| 4,5 % | 0,86 | 78 % | × 82 |
+| 6 % | 0,89 | 84 % | × 339 |
 
-Das sind einzelne Läufe. Andere Zufallsreihen liefern andere Werte.
+**Gini-Wert:** 0 heißt, alle besitzen gleich viel. Fast 1 heißt, einer besitzt alles. Besitzen 10 % der Personen alles zu gleichen Teilen, ergibt das 0,90. Für Deutschland nennt die [Bundesbank](https://www.bundesbank.de/de/aufgaben/themen/bundesbank-studie-vermoegen-in-deutschland-nominal-gehen-aber-real-zurueck-ungleichheit-bleibt-unveraendert-954622) beim Nettovermögen der Haushalte 0,724 (2023).
 
 ## Grenzen
 
-Das Modell ist ein Gedankenexperiment, keine Prognose. Löhne, Konsum, Steuern, Schulden, Wirtschaftswachstum und die Rückzahlung von Krediten fehlen. Inflation ist hier gleich dem Wachstum der Geldmenge. Wie groß der Vorsprung beim Cantillon-Effekt wirklich ist, ist umstritten, deshalb ist er einstellbar.
+Das Modell ist ein Gedankenexperiment, keine Prognose. Löhne, Konsum, Steuern, Schulden, Wirtschaftswachstum und die Rückzahlung von Krediten fehlen. Inflation ist hier gleich dem Wachstum der Geldmenge. Wie stark der Cantillon-Effekt wirklich ist, ist umstritten, deshalb ist er einstellbar.
 
 ## Vorbild
 
-Jean-Philippe Bouchaud und Marc Mézard: [Wealth condensation in a simple model of economy](https://arxiv.org/abs/cond-mat/0002374) (2000). Ihr Modell verbindet Handel zwischen allen mit zufälligen Gewinnen und Verlusten aus Geldanlagen.
+Jean-Philippe Bouchaud und Marc Mézard: [Wealth condensation in a simple model of economy](https://www.marcmezard.fr/wp-content/uploads/2019/01/00_BM_PA.pdf), Physica A 282 (2000), S. 536–545, [DOI](https://doi.org/10.1016/S0378-4371(00)00205-3), [Vorabfassung](https://arxiv.org/abs/cond-mat/0002374). Ihr Modell verbindet Handel zwischen allen mit zufälligen Gewinnen und Verlusten aus Geldanlagen.
 
 Diese Simulation ist davon angeregt, aber kein genauer Nachbau:
 
 | | Bouchaud und Mézard | Diese Simulation |
 |---|---|---|
 | Handel | Jeder gibt laufend einen Teil seines Vermögens bei anderen aus. Das gleicht die Vermögen an. | Zwei Personen handeln, der Zufall bestimmt Gewinner und Verlierer. Das treibt die Vermögen auseinander. |
-| Geldanlage | Das Vermögen jedes Einzelnen wächst oder schrumpft zufällig. | Zehn Aktien, Gewinne werden aus Verlusten bezahlt. |
+| Geldanlage | Das Vermögen jedes Einzelnen wächst oder schrumpft zufällig. | Jede Anlage gewinnt oder verliert mit 50 % Wahrscheinlichkeit einen festen Anteil. |
 | Geldschöpfung | kommt nicht vor | fünf Welten im Vergleich, Inflation 2 bis 6 % |
+
+Dass die Ungleichheit auch bei genau gleichem Start entsteht, beschreibt Mark Buchanan in „The science of inequality“, New Statesman, 2. September 2002 ([Abschrift](https://www.mail-archive.com/fairfieldlife@yahoogroups.com/msg123072.html)).
 
 ## Verwandte Modelle
 
