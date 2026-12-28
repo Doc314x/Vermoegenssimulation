@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vermögenssimulation</title>
+<meta name="claude:search" content="Interaktive Simulation zur Vermögensverteilung. Alle Teilnehmer starten mit gleich viel Geld, handeln miteinander und investieren in Zufallsaktien. Zwei Welten laufen nebeneinander, eine mit fester Geldmenge und eine mit zentraler Geldschöpfung, wahlweise mit Cantillon-Effekt, dargestellt als wachsende und schrumpfende Kreise mit Gini-Kurve. Tempo und Regeln per Schieber. Verwandt mit dem Yard-Sale-Modell.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#eaf2f9);--mute:light-dark(#53647a,#a3b5c8);--line:light-dark(#dbe3ea,#26384d);--sky:light-dark(#4fb3e8,#12486b);--on:light-dark(#10223a,#fff);--field:light-dark(#eef6fb,#122236);--a:light-dark(#257de0,#338ced);--b:light-dark(#f47230,#e76624);--btn:light-dark(#10223a,#fff);--btnt:light-dark(#fff,#10223a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.in{max-width:1240px;margin:auto}
+h1,h2,h3{font-family:Outfit,Inter,"Segoe UI",sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,4.4vw,46px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:20px}
+p{margin:10px 0 0;max-width:68ch}
+.top{background:var(--sky);color:var(--on)}
+#say{font-size:17px;min-height:3.1em}
+.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:14px}
+.speed{flex:1 1 280px}
+label{display:block;font-weight:500}label output{float:right;font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--ink);display:block;cursor:pointer}
+.top input[type=range]{accent-color:var(--on)}
+button,select,input[type=number]{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 16px}
+button{cursor:pointer;font-weight:600}
+#play{background:var(--btn);color:var(--btnt);border-color:var(--btn);min-width:112px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.key{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;background:var(--a)}.key.b{background:var(--b)}
+.world canvas{display:block;width:100%;aspect-ratio:1.45;background:var(--field);border-radius:10px;margin:12px 0}
+.sub{color:var(--mute);margin:4px 0 0;font-size:15px}
+dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0}
+dt{font-size:14px;color:var(--mute);line-height:1.3}dd{margin:0;font:600 clamp(19px,2.3vw,28px)/1.2 Outfit,Inter,sans-serif}
+dl div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+svg{display:block;width:100%;height:270px;margin-top:10px;touch-action:pan-y}
+svg text{fill:var(--mute);font:13px Inter,system-ui,sans-serif}svg .n{fill:var(--ink);font-weight:600}
+#st{height:230px}
+.tip{min-height:1.6em;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.tint{background:var(--field)}
+.ways button{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) 58px;gap:6px 18px;align-items:center;width:100%;text-align:left;padding:12px 14px;margin-top:8px;font-weight:400;line-height:1.35}
+.ways button[aria-pressed=true]{border:2px solid var(--ink)}
+.ways b{display:block;font-weight:600}.ways small{font-size:14px;color:var(--mute)}
+.track{height:18px;display:block}.track i{display:block;height:100%;background:var(--mute);border-radius:0 4px 4px 0;min-width:2px}
+.ways .fix i{background:var(--a)}.ways [aria-pressed=true] i{background:var(--b)}
+.ways .v{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.ways .fix{cursor:default}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px 36px;margin-top:18px}
+.set select,.set input[type=number]{width:100%;margin-top:6px}
+.set small{color:var(--mute);font-size:14px;display:block;line-height:1.4}
+ol,ul{padding-left:1.2em;margin:10px 0 0;max-width:68ch}li{margin-top:8px}a{color:inherit}
+#hov{position:fixed;pointer-events:none;background:var(--btn);color:var(--btnt);padding:6px 10px;border-radius:6px;font-size:14px;z-index:9;display:none}
+@media(max-width:700px){dl{grid-template-columns:repeat(2,minmax(0,1fr))}.ways button{grid-template-columns:minmax(0,1fr) 58px}.ways button>span:first-child{grid-column:1/-1}}
+@media(max-width:560px){.two{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header class="band top"><div class="in">
+<h1>Wie verteilt sich das Geld?</h1>
+<p id="say" aria-live="off">Alle starten mit gleich viel Geld.</p>
+<div class="bar">
+<button id="play">Start</button><button id="one">Einzelschritt</button><button id="again">Von vorn</button><button id="fresh">Neuer Zufall</button>
+<div class="speed"><label for="speed">Tempo <output id="speedO"></output></label><input id="speed" type="range" min="0" max="120" value="60"></div>
+<div class="speed"><label for="g">Inflation pro Jahr <output id="gO"></output></label><input id="g" type="range" min="2" max="6" step="0.1" value="3"></div>
+</div></div></header>
+
+<main>
+<section class="band"><div class="in two">
+<div class="world"><h2><span class="key"></span>Feste Geldmenge</h2><p class="sub">Es kommt nie neues Geld dazu.</p><canvas id="cA" role="img" aria-label="Kreise: Vermögen der Teilnehmer bei fester Geldmenge"></canvas><dl id="dA"></dl></div>
+<div class="world"><h2><span class="key b"></span>Zentrale Geldschöpfung</h2><p class="sub" id="subB"></p><canvas id="cB" role="img" aria-label="Kreise: Vermögen der Teilnehmer bei zentraler Geldschöpfung"></canvas><dl id="dB"></dl></div>
+</div><div class="in"><p class="sub" style="max-width:none">Jeder Kreis ist eine Person, seine Fläche ihr Anteil am gesamten Geld. Kräftig gefärbt sind die reichsten 10 %. In beiden Welten passieren dieselben Geschäfte mit demselben Zufall. <span id="ringnote">Beim Cantillon-Effekt stehen sie der Geldquelle am nächsten.</span></p></div></section>
+
+<section class="band tint"><div class="in">
+<h2>Wer das neue Geld bekommt, entscheidet</h2>
+<p>Alle vier Wege der Geldschöpfung laufen im Hintergrund mit. Ein Klick zeigt den Weg oben in der orangen Welt an. Balken: Gini-Wert, 0 = alle gleich, 1 = einer hat alles.</p>
+<div class="ways" id="ways"></div>
+<h3 style="margin-top:36px">Was der Cantillon-Effekt pro Runde bewirkt</h3>
+<p>Neues Geld kommt als Kredit zuerst zu denen mit den meisten Sicherheiten. Sie kaufen noch zu alten Preisen ein. Bis das Geld unten ankommt, sind die Preise schon gestiegen.</p>
+<svg id="st" role="img" aria-label="Veränderung der Kaufkraft je Station der Geldkette"></svg>
+<p class="sub">Veränderung der Kaufkraft in Prozent pro Runde, allein durch das neue Geld. Jede Station umfasst ein Zehntel der Teilnehmer, sortiert nach dem aktuellen Vermögen.</p></div></section>
+
+<section class="band"><div class="in two">
+<div><h3>Ungleichheit (Gini-Wert)</h3><svg id="s0" role="img" aria-label="Gini-Wert im Zeitverlauf"></svg><div class="tip" id="t0"></div></div>
+<div><h3>Anteil der reichsten 10 %</h3><svg id="s1" role="img" aria-label="Anteil der reichsten zehn Prozent im Zeitverlauf"></svg><div class="tip" id="t1"></div></div>
+</div></section>
+
+<section class="band tint"><div class="in">
+<h2>Regeln einstellen</h2>
+<div class="bar" id="presets"><button data-p="10,30,25">Handel und Aktien</button><button data-p="10,0,25">Nur Handel</button><button data-p="0,30,25">Nur Aktien</button></div>
+<div class="set">
+<div><label for="f">Einsatz pro Handel <output id="fO"></output></label><input id="f" type="range" min="0" max="50" value="10"><small>Anteil vom Vermögen des ärmeren Partners, um den es geht.</small></div>
+<div><label for="q">In Aktien angelegt <output id="qO"></output></label><input id="q" type="range" min="0" max="100" value="30"><small>Anteil des Vermögens, den jeder pro Runde investiert.</small></div>
+<div><label for="vol">Schwankung der Aktien <output id="volO"></output></label><input id="vol" type="range" min="0" max="80" value="25"><small>Typischer Gewinn oder Verlust pro Runde.</small></div>
+<div><label for="v">Vorsprung der Ersten <output id="vO"></output></label><input id="v" type="range" min="1" max="50" value="10"><small>Beim Cantillon-Effekt: So viel mehr neues Geld je Coin Vermögen erhält die erste Station als die letzte. 1-fach heißt kein Effekt.</small></div>
+<div><label for="n">Teilnehmer</label><select id="n"><option>50</option><option selected>100</option><option>200</option><option>500</option></select><small>Eine Änderung startet von vorn.</small></div>
+<div><label for="seed">Zufallsreihe Nr.</label><input id="seed" type="number" min="1" max="999999" value="1"><small>Gleiche Nummer und gleiche Regeln ergeben denselben Verlauf.</small></div>
+</div></div></section>
+
+<section class="band"><div class="in two">
+<div><h2>So rechnet das Modell</h2><ol>
+<li>Jeder beginnt mit 1.000 Coins.</li>
+<li>In jeder Runde gibt es so viele Geschäfte wie Teilnehmer. Zwei zufällige Personen handeln, eine faire Münze entscheidet, wer dabei den besseren Schnitt macht.</li>
+<li>Danach kauft jeder eine von zehn Aktien. Am Ende der Runde steigen oder fallen sie zufällig. Gewinne werden aus den Verlusten der anderen bezahlt, so entsteht durch Aktien kein Geld.</li>
+<li>In den Welten mit Geldschöpfung kommt zuletzt das neue Geld dazu.</li>
+<li>Beim Cantillon-Effekt durchläuft es zehn Stationen, von den Vermögendsten zu den Ärmsten. Die Reihenfolge wird jede Runde neu bestimmt, niemand ist von Anfang an bevorzugt.</li>
+</ol><p>Ein Geschäft oder ein Aktienkauf zählt als eine Aktion.</p></div>
+<div><h2>Was man beachten sollte</h2><ul>
+<li>Niemand ist klüger oder fleißiger. Die Ungleichheit entsteht allein durch Zufall und die gewählten Regeln.</li>
+<li>Es fehlen Löhne, Konsum, Steuern, Schulden, Wirtschaftswachstum und Rückzahlung von Krediten. Das Ergebnis ist ein Gedankenexperiment, keine Prognose.</li>
+<li>Der Weg des Geldes ist vereinfacht: Alle zehn Stationen werden innerhalb einer Runde abgerechnet. Wie groß der Vorsprung der Ersten wirklich ist, ist umstritten, deshalb ist er einstellbar.</li>
+<li>Eine Runde entspricht einem Jahr. Die Inflation gilt nur in den Welten mit Geldschöpfung. Weil die Wirtschaft hier nicht wächst, steigen Preise und Geldmenge gleich stark: 3 % Inflation heißt 3 % neues Geld. Deshalb zeigen Kreise und Median die Kaufkraft.</li>
+<li>Verwandte Modelle: John Angles „Inequality Process“ von 1986 (eingeordnet in <a href="https://arxiv.org/abs/cs/0506092">dieser Übersicht</a>), das <a href="https://pudding.cool/2022/12/yard-sale/">Yard-Sale-Modell bei The Pudding</a> für den Handel und das <a href="https://arxiv.org/abs/cond-mat/0306579">Handels- und Investitionsmodell von Scafetta, Picozzi und West</a> sowie das <a href="https://arxiv.org/abs/cond-mat/0002374">Modell von Bouchaud und Mézard</a> für Handel mit Zufallsgewinnen. Die Geldschöpfung ist hier ergänzt.</li>
+</ul></div></div></section>
+</main><footer class="band" style="padding-top:0;padding-bottom:28px"><div class="in"><p class="sub">Vermögenssimulation, Version 0.1.0</p></div></footer><div id="hov"></div>
+<script>
+{
+const $=i=>document.getElementById(i),START=1000,K=10;
+const nf=(x,d=0)=>x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d}),pc=x=>nf(x*100)+' %';
+const WAYS=[
+ ['Feste Geldmenge','Zum Vergleich: kein neues Geld'],
+ ['Gleich viel für alle','Wie ein Bürgergeld aus neuem Geld','Neues Geld geht zu gleichen Teilen an alle.'],
+ ['Nach Vermögen','Wie Zinsen auf jedes Guthaben','Neues Geld wird im Verhältnis zum Vermögen verteilt.'],
+ ['Cantillon-Effekt','Wer der Geldquelle näher ist, profitiert zuerst','Neues Geld beginnt bei den Vermögendsten und wandert nach unten.'],
+ ['An die reichsten 10 %','Wie Kredit für die, die Sicherheiten haben','Neues Geld geht an die jeweils reichsten 10 %.']];
+let sel=3,N,W,pick,rnd,act,round,phase,logM,hist,stride,run=false,ev=[],P={};
+const mul=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gauss=()=>Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(2*Math.PI*rnd());
+const topN=()=>Math.max(1,Math.round(N*.1));
+function order(w){return Array.from(w.keys()).sort((a,b)=>w[b]-w[a])}
+function stats(w){const s=Float64Array.from(w).sort();let c=0,t=0;for(let i=0;i<N;i++){t+=s[i];c+=(i+1)*s[i]}
+ let r=0,l=0;for(let i=N-topN();i<N;i++)r+=s[i];for(let i=0;i<N/2;i++)l+=s[i];
+ return{gini:Math.max(0,2*c/(N*t)-(N+1)/N),top:r/t,low:l/t,med:(s[N/2-1]+s[N/2])/2}}
+function record(){hist.push([round,...W.map(w=>{const s=stats(w);return[s.gini,s.top]})]);
+ if(hist.length>600){hist=hist.filter((_,i)=>i%2==0);stride*=2}}
+function reset(){N=+$('n').value;rnd=mul(+$('seed').value||1);W=WAYS.map(()=>new Float64Array(N).fill(START));
+ pick=new Uint8Array(N);act=round=phase=logM=0;stride=1;hist=[];ev=[];record();views.forEach(v=>v.init())}
+/* Vermögen werden als Kaufkraft geführt (Summe bleibt N*START); logM merkt sich die Geldmenge. */
+function settle(){const R=Array.from({length:K},()=>Math.exp(P.vol*gauss()-P.vol*P.vol/2));
+ W.forEach((w,k)=>{
+  if(P.q>0){let a=0,b=0;for(let i=0;i<N;i++){a+=w[i];b+=w[i]*R[pick[i]]}const c=a/b;for(let i=0;i<N;i++)w[i]*=1-P.q+P.q*R[pick[i]]*c}
+  const T=N*START,neu=T*P.g;
+  if(k==1)for(let i=0;i<N;i++)w[i]+=neu/N;
+  if(k==2)for(let i=0;i<N;i++)w[i]*=1+P.g;
+  if(k==3){const c=chain(w);for(let i=0;i<N;i++)w[i]*=1+P.g*c.up[i]}
+  if(k==4&&neu){const o=order(w).slice(0,topN());let s=0;for(const i of o)s+=w[i];const m=1+neu/s;for(const i of o)w[i]*=m}
+  let s=0;for(let i=0;i<N;i++)s+=w[i];s=T/s;for(let i=0;i<N;i++)w[i]*=s});
+ logM+=Math.log1p(P.g);round++;if(round%stride==0)record()}
+/* Cantillon: zehn Stationen nach Vermögen. Je Coin Vermögen erhält Station 1 das V-fache der Station 10.
+   up = Zuwachs relativ zum Durchschnitt; bei V=1 überall 1, das neue Geld ist dann neutral. */
+function chain(w){const up=new Float64Array(N),st=Array.from({length:10},(_,s)=>P.v**(-s/9));let sum=0,all=0;
+ order(w).forEach((i,n)=>{up[i]=st[n*10/N|0];sum+=w[i]*up[i];all+=w[i]});const m=all/sum;for(let i=0;i<N;i++)up[i]*=m;return{up,st:st.map(x=>x*m)}}
+function step(show){act++;
+ if(phase<N){const i=rnd()*N|0;let j=rnd()*(N-1)|0;if(j>=i)j++;
+  for(const w of W){const d=P.f*Math.min(w[i],w[j]);w[i]+=d;w[j]-=d} /* i ist zufällig gezogen, also ist der Gewinner eine faire Münze */
+  if(show)ev.push({i,j,t:performance.now()})}
+ else{const i=phase-N;pick[i]=rnd()*K|0;if(show)ev.push({i,j:-1,k:pick[i],t:performance.now()})}
+ if(++phase==2*N){phase=0;settle()}
+ if(ev.length>12)ev.shift()}
+
+let col={};const probe=document.createElement('i');probe.hidden=true;document.body.append(probe);
+function colours(){for(const c of['a','b','ink','field']){probe.style.color=`var(--${c})`;col[c]=getComputedStyle(probe).color}}
+class View{
+ constructor(id,k,c){this.cv=$(id);this.k=k;this.c=c;this.cv.onpointermove=e=>this.hover(e);this.cv.onpointerleave=()=>{$('hov').style.display='none'}}
+ size(){const d=Math.min(2,devicePixelRatio||1),w=this.cv.clientWidth,h=this.cv.clientHeight;if(this.w!=w||this.h!=h||this.d!=d){this.w=w;this.h=h;this.d=d;this.cv.width=w*d;this.cv.height=h*d;return true}}
+ init(){this.size();const cols=Math.ceil(Math.sqrt(N*this.w/this.h)),rows=Math.ceil(N/cols);this.p=Array.from({length:N},(_,i)=>{const x=(i%cols+.5)*this.w/cols,y=((i/cols|0)+.5)*this.h/rows;return{x,y,hx:x,hy:y,r:0}})}
+ world(){return W[this.k()]}
+ draw(now){if(this.size())this.init();const p=this.p,w=this.world(),A=.42*this.w*this.h/N/Math.PI/START;
+  for(let i=0;i<N;i++){const r=Math.max(1.2,Math.sqrt(A*w[i])),q=p[i];q.r=q.r?q.r+(r-q.r)*.25:r;q.x+=(q.hx-q.x)*.012;q.y+=(q.hy-q.y)*.012}
+  for(let i=0;i<N;i++){const a=p[i];for(let j=i+1;j<N;j++){const b=p[j],m=a.r+b.r+1.5,dx=b.x-a.x,dy=b.y-a.y;if(dx>m||dx<-m||dy>m||dy<-m)continue;const d2=dx*dx+dy*dy;if(d2>=m*m)continue;const d=Math.sqrt(d2)||.01,o=(m-d)*.6/d,fa=b.r*b.r/(a.r*a.r+b.r*b.r);a.x-=dx*o*fa;a.y-=dy*o*fa;b.x+=dx*o*(1-fa);b.y+=dy*o*(1-fa)}}
+  const g=this.cv.getContext('2d');g.setTransform(this.d,0,0,this.d,0,0);g.clearRect(0,0,this.w,this.h);
+  const o=order(w),t=topN();
+  o.forEach((i,n)=>{const q=p[i];q.x=Math.max(q.r+2,Math.min(this.w-q.r-2,q.x));q.y=Math.max(q.r+2,Math.min(this.h-q.r-2,q.y));
+   g.globalAlpha=n<t&&round>0?1:.42;g.fillStyle=col[this.c];g.beginPath();g.arc(q.x,q.y,q.r,0,7);g.fill()});
+  g.font='600 13px Inter,system-ui,sans-serif';
+  for(const e of ev){const al=1-(now-e.t)/900;if(al<=0||e.i>=N)continue;const a=p[e.i];g.globalAlpha=al;g.strokeStyle=g.fillStyle=col.ink;g.lineWidth=2;
+   if(e.j>=0){const b=p[e.j];g.beginPath();g.moveTo(b.x,b.y);g.lineTo(a.x,a.y);g.stroke();g.beginPath();g.arc(a.x,a.y,5,0,7);g.fill()}
+   else{g.beginPath();g.arc(a.x,a.y,a.r+4,0,7);g.stroke();const s='Aktie '+(e.k+1);g.fillText(s,Math.min(this.w-60,a.x+a.r+7),Math.max(14,a.y+4))}}
+  g.globalAlpha=1}
+ hover(e){const b=this.cv.getBoundingClientRect(),x=e.clientX-b.left,y=e.clientY-b.top;let m=-1,d=14;this.p.forEach((q,i)=>{const s=Math.hypot(q.x-x,q.y-y)-q.r;if(s<d){d=s;m=i}});const h=$('hov');if(m<0){h.style.display='none';return}
+  const v=this.world()[m];h.textContent=`Person ${m+1}: ${nf(v,v<10?2:0)} Coins Kaufkraft, ${nf(v/N/START*100,2)} % des Geldes`;h.style.display='block';h.style.left=Math.max(4,Math.min(innerWidth-h.offsetWidth-6,e.clientX+12))+'px';h.style.top=Math.max(4,e.clientY-42)+'px'}
+}
+const views=[new View('cA',()=>0,'a'),new View('cB',()=>sel,'b')];
+const money=()=>{const l=logM/Math.LN10;return l<4?'× '+nf(10**l,l<2?1:0):'× 10^'+nf(l)};
+$('ways').innerHTML=WAYS.map((w,k)=>`<button ${k?`data-k="${k}"`:'class="fix" tabindex="-1" aria-disabled="true"'}><span><b>${w[0]}</b><small>${w[1]}</small></span><span class="track"><i></i></span><span class="v"></span></button>`).join('');
+const rows=[...$('ways').children];
+rows.forEach((b,k)=>{if(k)b.onclick=()=>{sel=k;ui()}});
+let hx=[null,null];
+function chart(c){const s=$('s'+c),w=s.clientWidth,h=270,L=42,R=w-14,T=14,B=h-40,max=Math.max(10,round),X=r=>L+(R-L)*r/max,Y=v=>B-(B-T)*v;
+ let o='';for(const v of[0,.25,.5,.75,1])o+=`<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${c?nf(v*100):nf(v,2)}</text>`;
+ for(const v of[0,.5,1]){const r=Math.round(max*v);o+=`<text x="${X(r)}" y="${B+18}" text-anchor="${v==1?'end':v?'middle':'start'}">${nf(r)}</text>`}
+ o+=`<text x="${(L+R)/2}" y="${h-4}" text-anchor="middle">Runde</text>`;
+ const now=W.map(stats).map(x=>c?x.top:x.gini),pts=k=>hist.map(q=>X(q[0]).toFixed(1)+','+Y(q[k+1][c]).toFixed(1)).join(' ')+` ${X(round)},${Y(now[k]).toFixed(1)}`;
+ for(const[k,v]of[[0,'a'],[sel,'b']])o+=`<polyline points="${pts(k)}" fill="none" stroke="var(--${v})" stroke-width="${v=='a'?4:2}" stroke-linejoin="round"/>`;
+ let q=null;if(hx[c]!=null){const r=(hx[c]-L)/(R-L)*max;q=hist.reduce((a,b)=>Math.abs(b[0]-r)<Math.abs(a[0]-r)?b:a);o+=`<line x1="${X(q[0])}" x2="${X(q[0])}" y1="${T}" y2="${B}" stroke="var(--ink)"/>`}
+ s.innerHTML=o;const a=q?q[1][c]:now[0],b=q?q[sel+1][c]:now[sel],F=c?pc:x=>nf(x,2);
+ $('t'+c).innerHTML=`Runde ${nf(q?q[0]:round)}: &nbsp;<span class="key"></span>fest ${F(a)} &nbsp; <span class="key b"></span>Geldschöpfung ${F(b)}`}
+[0,1].forEach(c=>{const s=$('s'+c);s.onpointermove=s.onpointerdown=e=>{hx[c]=e.clientX-s.getBoundingClientRect().left;chart(c)};s.onpointerleave=()=>{hx[c]=null;chart(c)}});
+function stations(){const s=$('st'),w=s.clientWidth,h=230,c=chain(W[3]).st.map(x=>((1+P.g*x)/(1+P.g)-1)*100),hi=Math.max(...c,.5),lo=Math.min(...c,-.5),T=24,B=h-50,Y=v=>T+(B-T)*(hi-v)/(hi-lo),bw=w/10;
+ s.innerHTML=c.map((v,i)=>{const y=Y(Math.max(v,0)),H=Math.abs(Y(v)-Y(0)),x=i*bw+bw/2;return`<rect x="${i*bw+2}" width="${bw-4}" y="${y}" height="${Math.max(1,H)}" rx="3" fill="var(--b)"/><text class="n" x="${x}" y="${v>=0?y-6:y+H+16}" text-anchor="middle">${v>0.05?'+':''}${nf(Math.abs(v)<.05?0:v,1)}</text>`}).join('')+`<line x1="0" x2="${w}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ink)"/><text x="2" y="${h-6}">Reichste, zuerst</text><text x="${w-2}" y="${h-6}" text-anchor="end">Ärmste, zuletzt</text>`}
+function ui(){colours();const S=W.map(stats),a=S[0],b=S[sel];
+ const D=(s,m)=>[['Gini-Wert',nf(s.gini,2)],['Reichste 10 %',pc(s.top)],['Ärmste Hälfte',pc(s.low)],['Preisniveau',m]].map(x=>`<div><dd>${x[1]}</dd><dt>${x[0]}</dt></div>`).join('');
+ $('dA').innerHTML=D(a,'× 1,0');$('dB').innerHTML=D(b,money());$('subB').textContent=WAYS[sel][2];$('ringnote').hidden=sel!=3;
+ rows.forEach((r,k)=>{if(k)r.setAttribute('aria-pressed',k==sel);r.querySelector('i').style.width=S[k].gini*100+'%';r.querySelector('.v').textContent=nf(S[k].gini,2)});
+ const d=b.gini-a.gini;
+ $('say').textContent=round==0?'Alle starten mit 1.000 Coins. Die erste Runde läuft.':`Runde ${nf(round)}, ${nf(act)} Aktionen: Die reichsten 10 % besitzen ${pc(a.top)} bei fester Geldmenge und ${pc(b.top)} mit Geldschöpfung. ${Math.abs(d)<.02?'Beide Welten sind praktisch gleich ungleich.':d>0?'Die Geldschöpfung verstärkt hier die Ungleichheit.':'Die Geldschöpfung mildert hier die Ungleichheit.'}`;
+ chart(0);chart(1);stations();$('play').textContent=run?'Pause':'Start'}
+let rate=1000,real=0;
+function read(){for(const i of['f','q','vol','g']){P[i]=+$(i).value/100;$(i+'O').textContent=nf(+$(i).value,$(i).value%1?1:0)+' %'}
+ P.v=+$('v').value;$('vO').textContent=P.v+'-fach';if(W)stations();
+ const r=10**($('speed').value/20),m=10**Math.max(0,Math.floor(Math.log10(r))-1);rate=Math.round(r/m)*m;speedText()}
+function speedText(){$('speedO').textContent=nf(rate)+(rate==1?' Aktion':' Aktionen')+' pro Sekunde'+(run&&real&&real<rate*.85?` (dieses Gerät schafft ${nf(real/1000)} Tsd.)`:'')}
+let last=0,acc=0,uiT=0,cA=0,cT=0;
+function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;
+ if(run){acc+=rate*dt;const end=performance.now()+13,show=rate<=60;let c=0;while(acc>=1){step(show);acc--;c++;if(c%200==0&&performance.now()>end){acc=0;break}}
+  cA+=c;cT+=dt;if(cT>1){real=cA/cT;cA=cT=0;speedText()}}
+ views.forEach(v=>v.draw(now));if(run&&now-uiT>150){uiT=now;ui()}requestAnimationFrame(frame)}
+function toggle(v){run=v;acc=cA=cT=real=0;ui();speedText()}
+$('play').onclick=()=>toggle(!run);
+$('one').onclick=()=>{run=false;step(true);ui();speedText()};
+$('again').onclick=()=>{reset();toggle(true)};
+$('fresh').onclick=()=>{$('seed').value=1+Math.random()*999998|0;reset();toggle(true)};
+$('n').onchange=$('seed').onchange=()=>{reset();ui()};
+for(const i of['f','q','vol','g','v','speed'])$(i).oninput=read;
+$('presets').onclick=e=>{const p=e.target.dataset.p;if(!p)return;p.split(',').forEach((v,i)=>$(['f','q','vol'][i]).value=v);read();reset();toggle(true)};
+const ids=['f','q','vol','g','speed','n','seed','v'],hot=window.claude?.hot;
+hot?.snapshot(()=>({v:ids.map(i=>$(i).value),sel}));
+function boot(d){if(d?.v){ids.forEach((i,k)=>{if(d.v[k]!=null)$(i).value=d.v[k]});sel=d.sel}read();reset();ui();const ro=new ResizeObserver(()=>{chart(0);chart(1);stations()});ro.observe($('s0'));toggle(!matchMedia('(prefers-reduced-motion:reduce)').matches);requestAnimationFrame(t=>{last=t;frame(t)})}
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>

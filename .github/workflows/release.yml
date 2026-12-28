@@ -1,0 +1,66 @@
+name: Release bei Version-Bump
+
+# Standard-Release-Pipeline für Doc314x-Repos.
+# Erhöhe die VERSION-Datei (3-stellige Semver: major.minor.build) und pushe auf den
+# Default-Branch -> es entsteht automatisch Tag vX.Y.Z + GitHub-Release.
+# Idempotent: existiert der Tag schon, passiert nichts. Manuell via workflow_dispatch.
+#
+# Build-Variante: Wer ein Artefakt baut (dotnet/PyInstaller/…), fügt vor dem
+# Release-Step die Build-Schritte ein und hängt die EINZELDATEI direkt an
+# (files: pfad/zur/app.exe). NUR bei mehreren Dateien zippen.
+#
+# Läuft NUR, wenn ein Push die VERSION ändert (oder manuell) - Zwischenstände ohne
+# Bump kosten so keine Actions-Minuten (Free-Plan: 2000 Min/Monat, Windows zählt 2x).
+# Steht die Version im Manifest (csproj/package.json …), diesen Pfad unter paths eintragen.
+# Zwischenstand testen: Actions -> Run workflow.
+
+on:
+  push:
+    branches: [main]
+    paths: [VERSION]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Version aus VERSION lesen
+        id: ver
+        run: |
+          v=$(tr -d ' \t\n\r' < VERSION)
+          [ -n "$v" ] || { echo "VERSION leer"; exit 1; }
+          echo "tag=v$v" >> "$GITHUB_OUTPUT"; echo "Tag=v$v"
+
+      - name: Tag-Existenz prüfen
+        id: check
+        run: |
+          git fetch --tags --quiet
+          if git rev-parse "${{ steps.ver.outputs.tag }}" >/dev/null 2>&1; then
+            echo "release=false" >> "$GITHUB_OUTPUT"; echo "Tag existiert -> skip"
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"; echo "neuer Tag -> Release"
+          fi
+
+      - name: HTML-Datei für das Release vorbereiten
+        if: steps.check.outputs.release == 'true'
+        run: |
+          v=$(tr -d ' \t\n\r' < VERSION)
+          grep -qF "Version $v</p>" index.html || { echo "Version in index.html passt nicht zu VERSION ($v)"; exit 1; }
+          cp index.html Vermoegenssimulation.html
+
+      - name: Release anlegen
+        if: steps.check.outputs.release == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: ${{ steps.ver.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          files: Vermoegenssimulation.html
+          generate_release_notes: true
